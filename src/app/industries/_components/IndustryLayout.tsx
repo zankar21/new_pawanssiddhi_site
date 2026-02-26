@@ -1,4 +1,3 @@
-// ❌ remove: "use client";
 import Link from "next/link";
 import { type ComponentType } from "react";
 
@@ -37,7 +36,7 @@ export default function IndustryLayout({
         <ul className="grid sm:grid-cols-2 gap-4 mb-10">
           {heroPoints.map((p) => (
             <li key={p} className="rounded-lg border border-slate-200/50 bg-offwhite p-4">
-              ✅ {p}
+              {p}
             </li>
           ))}
         </ul>

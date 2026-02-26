@@ -42,14 +42,7 @@ export const metadata: Metadata = {
     title: "Pawanssiddhi Supplier Pvt Ltd | Industrial Engineering & Trading",
     description:
       "Engineering services and industrial products for power, thermal and cement plants from Chandrapur, India.",
-    images: [
-      {
-        url: "/og-cover.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Pawanssiddhi Supplier Pvt Ltd",
-      },
-    ],
+    images: ["/images/hero/home-hero.webp"],
     locale: "en_IN",
   },
   twitter: {
@@ -59,11 +52,11 @@ export const metadata: Metadata = {
     title: "Pawanssiddhi Supplier Pvt Ltd",
     description:
       "Industrial engineering & trading company serving power, thermal and cement plants.",
-    images: ["/og-cover.jpg"],
+    images: ["/images/hero/home-hero.webp"],
   },
   icons: {
     icon: [{ url: "/favicon.ico" }],
-    apple: [{ url: "/apple-touch-icon.png" }],
+    apple: [{ url: "/logo.png" }],
   },
   robots: {
     index: true,
@@ -95,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main-content" className="min-h-[80vh]" role="main">
           {children}
         </main>
-<PreFooterCTA />
+        <PreFooterCTA />
         <Footer />
       </body>
     </html>

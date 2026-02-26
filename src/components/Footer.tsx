@@ -19,14 +19,14 @@ export default function Footer() {
           <section className="lg:col-span-3">
             <Link
               href="/"
-              aria-label="Pawanssiddhi — Home"
+              aria-label="Pawanssiddhi - Home"
               className="inline-block text-xl font-extrabold tracking-wide"
             >
               Pawanssiddhi<span className="sr-only"> Supplier Pvt Ltd</span>
             </Link>
 
             <p className="mt-2 text-white/85 text-[13px] leading-6">
-              Industrial engineering & trading — reliability across thermal power, cement,
+              Industrial engineering & trading - reliability across thermal power, cement,
               steel, chemicals, automotive and paper industries.
             </p>
 
@@ -111,7 +111,7 @@ export default function Footer() {
                     Above One Step Salon, Near Ramdeo Baba Temple, Milan Sq.
                   </span>
                   <span className="block">
-                    Chandrapur, Maharashtra — 442402, IN
+                    Chandrapur, Maharashtra - 442402, IN
                   </span>
                 </span>
               </p>
@@ -153,18 +153,18 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] text-white/85">
-            © {year} <span className="font-semibold">Pawanssiddhi Supplier Pvt Ltd</span>. All rights reserved.
+            (c) {year} <span className="font-semibold">Pawanssiddhi Supplier Pvt Ltd</span>. All rights reserved.
           </p>
 
           <nav className="flex items-center gap-3 text-[13px]" aria-label="Legal">
             <Link href="/privacy" className="text-white/85 hover:underline underline-offset-4">
               Privacy Policy
             </Link>
-            <span className="opacity-40">•</span>
+            <span className="opacity-40">|</span>
             <Link href="/terms" className="text-white/85 hover:underline underline-offset-4">
               Terms of Use
             </Link>
-            <span className="opacity-40">•</span>
+            <span className="opacity-40">|</span>
             <a href="#main-content" className="text-white/85 hover:text-white">
               Top
             </a>

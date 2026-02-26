@@ -29,26 +29,14 @@ body {
 }
 
 .footer-gradient {
-  /* multi-stop dark gradient */
-  background-image: linear-gradient(
-    90deg,
-    #0a0a0a,
-    #121212,
-    #1a1a1a,
-    #0e0e0e
-  );
+  background-image: linear-gradient(90deg, #0a0a0a, #121212, #1a1a1a, #0e0e0e);
   background-size: 300% 300%;
 }
 
-.animate-footer-gradient {
-  animation: footer-gradient-x 15s ease-in-out infinite;
-}
+.animate-footer-gradient { animation: footer-gradient-x 15s ease-in-out infinite; }
 
-/* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .animate-footer-gradient {
-    animation: none;
-  }
+  .animate-footer-gradient { animation: none; }
 }
 
 /* Optional: ultra-subtle grain on dark bg (looks luxe) */
@@ -58,6 +46,7 @@ body {
   opacity: .5;
   pointer-events: none;
 }
+
 /* ---- Light animated gradient for pre-footer ---- */
 @keyframes light-gradient-x {
   0%   { background-position:   0% 50%; }
@@ -66,26 +55,68 @@ body {
 }
 
 .prefooter-gradient {
-  /* soft light gradient with slight color variation */
-  background-image: linear-gradient(
-    90deg,
-    #f8fafc,
-    #f1f5f9,
-    #eef2ff,
-    #f8fafc
-  );
+  background-image: linear-gradient(90deg, #f8fafc, #f1f5f9, #eef2ff, #f8fafc);
   background-size: 300% 300%;
 }
 
-.animate-prefooter-gradient {
-  animation: light-gradient-x 18s ease-in-out infinite;
-}
+.animate-prefooter-gradient { animation: light-gradient-x 18s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-prefooter-gradient { animation: none; }
 }
 
 /* optional: subtle divider line at the top of the pre-footer */
-.prefooter-top-border {
-  box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.06);
+.prefooter-top-border { box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.06); }
+
+/* ====== Section backgrounds (consolidated) ====== */
+.bg-soft { /* single definition (removed duplicate) */
+  background-image: linear-gradient(180deg, #f8fafc 0%, #eef2ff 50%, #f8fafc 100%);
+}
+
+.bg-grid { /* faint grid */
+  background-image:
+    linear-gradient(0deg, rgba(2,6,23,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(2,6,23,0.04) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px;
+  background-position: -1px -1px, -1px -1px;
+}
+
+/* Dotted background (use this one; remove .bg-dots references or map them to this) */
+.bg-grid-dots {
+  background-image: radial-gradient(rgba(15,23,42,0.08) 1px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: -1px -1px;
+}
+
+/* Smooth mask fade at top and bottom (modern browsers) */
+.mask-fade {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* thin top accent bar for the band */
+.band-stripe {
+  height: 4px;
+  background-image: linear-gradient(90deg, rgba(13,148,136,.25), rgba(245,158,11,.8), rgba(13,148,136,.25));
+}
+
+/* ====== Glass Card (strong contrast + fallback) ====== */
+.card-glass-dark {
+  /* fallback solid for browsers without backdrop-filter */
+  background-color: rgba(10, 14, 18, 0.92);
+  /* layered glow + subtle highlight */
+  background-image:
+    radial-gradient(120% 100% at 20% 0%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.00) 40%),
+    linear-gradient(to bottom right, rgba(10,14,18,0.92), rgba(13,18,23,0.86));
+  box-shadow: 0 12px 48px rgba(2, 6, 23, 0.45);
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+/* Enhance where supported */
+@supports ((-webkit-backdrop-filter: blur(10px)) or (backdrop-filter: blur(10px))) {
+  .card-glass-dark {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 }

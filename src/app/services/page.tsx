@@ -7,12 +7,12 @@ import { motion, type Variants } from "framer-motion";
 /* ── Types ── */
 type Service = {
   title: string;
-  description: string;
+  description: string; // will be split into bullets (by sentence) for the panel
   image: string;
-  color: string; // tailwind gradient e.g., "from-primary to-accent"
+  color: string; // still used for tiny accent bits if needed
 };
 
-/* ── Data ── */
+/* ── Your 8 services (unchanged) ── */
 const services: Service[] = [
   {
     title: "Turnkey Project Execution",
@@ -91,106 +91,150 @@ function JsonLd() {
   return (
     <script
       type="application/ld+json"
-      // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
     />
   );
 }
 
 /* ── Motion ── */
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 50, scale: 0.98 },
+const sectionVariants: Variants = {
+  hidden: { opacity: 0, y: 24 },
   show: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { type: "spring", duration: 0.6, bounce: 0.35 } as const,
+    transition: { type: "spring", duration: 0.6, bounce: 0.3 } as const,
   },
 };
 
+/* ── Helpers ── */
+const sentenceBullets = (text: string) =>
+  text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+/* simple dotted band like your design */
+function DotsBand() {
+  return (
+    <div className="relative overflow-hidden bg-white">
+      <div className="bg-dots mask-fade">
+        <div className="mx-auto max-w-7xl px-4 py-8" />
+      </div>
+    </div>
+  );
+}
+
 export default function ServicesPage() {
   return (
-    <section
-      className="max-w-7xl mx-auto py-16 px-4"
-      aria-labelledby="services-heading"
-    >
+    <>
       <JsonLd />
 
-      <h1
-        id="services-heading"
-        className="text-3xl md:text-4xl font-heading font-extrabold text-primary mb-6 text-center"
-      >
-        Our Services
-      </h1>
+      {/* Hero to keep consistency */}
+      <section className="relative isolate">
+        <img
+          src="/images/hero/services-hero.png"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/50" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-20 sm:py-28 text-center text-white">
+          <h1 className="text-3xl sm:text-5xl font-heading font-extrabold">
+            Our Services
+          </h1>
+          <p className="mt-4 max-w-3xl mx-auto text-white/90 text-lg sm:text-xl">
+            Comprehensive engineering solutions for power, cement, and
+            industrial clients across India.
+          </p>
+        </div>
+      </section>
 
-      <p className="text-steel font-body text-lg mb-12 text-center">
-        Comprehensive engineering solutions for power, cement, and industrial
-        clients across India.
-      </p>
+      {/* Alternating service sections (Ridhiprasaad style) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+        {services.map((svc, i) => {
+          const bullets = sentenceBullets(svc.description);
+          const flip = i % 2 === 1;
+          return (
+            <div key={svc.title} className="mb-12">
+              <motion.article
+                variants={sectionVariants}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.2 }}
+                className="rounded-3xl overflow-hidden bg-white shadow-sm"
+              >
+                <div
+                  className={[
+                    "grid items-stretch gap-0",
+                    "md:grid-cols-2",
+                    flip ? "md:[&>div:first-child]:order-2" : "",
+                  ].join(" ")}
+                >
+                  {/* Text panel (dark) */}
+                  <div className="bg-[#0C1B32] text-white p-8 sm:p-10 md:rounded-l-3xl flex flex-col justify-center">
+                    <div className="inline-flex items-center gap-3 mb-4">
+                      <span className="inline-grid h-9 w-9 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15 text-lg">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-heading font-extrabold">
+                        {svc.title}
+                      </h2>
+                    </div>
 
-      <motion.div
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.1 }}
-        className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-        aria-label="Service cards"
-      >
-        {services.map((service) => (
-          <motion.article
-            key={service.title}
-            variants={cardVariants}
-            whileHover={{
-              scale: 1.05,
-              boxShadow: "0 8px 32px #00808033",
-              zIndex: 2,
-            }}
-            className="group relative overflow-hidden bg-offwhite rounded-2xl shadow-lg flex flex-col transition-all duration-300 focus-within:shadow-xl"
-            aria-label={service.title}
-            tabIndex={-1}
-          >
-            <div className="h-40 w-full relative">
-              <img
-                src={service.image}
-                alt={`${service.title} illustration`}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                loading="lazy"
-                width={640}
-                height={160}
-                onError={(e) => {
-                  e.currentTarget.src =
-                    "https://placehold.co/640x160/png?text=Service+Image";
-                }}
-              />
-              {/* gradient overlay for image visibility */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-t ${service.color} opacity-40`}
-                aria-hidden
-              />
+                    {bullets.length > 1 ? (
+                      <ul className="space-y-3 text-white/90 leading-relaxed">
+                        {bullets.map((pt) => (
+                          <li key={pt} className="flex gap-3">
+                            <span className="mt-[10px] h-2 w-2 rounded-full bg-amber-400 shrink-0" />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-white/90 leading-relaxed">
+                        {svc.description}
+                      </p>
+                    )}
+
+                    <div className="mt-6">
+                      <Link
+                        href="/contact"
+                        className="inline-flex items-center gap-2 rounded-2xl bg-white text-[#0C1B32] font-semibold px-5 py-3 shadow-sm hover:shadow-md transition"
+                      >
+                        Discuss this service
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Image panel */}
+                  <div className="relative min-h-[260px] md:min-h-[420px] rounded-r-3xl overflow-hidden">
+                    <img
+                      src={svc.image}
+                      alt={svc.title}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src =
+                          "https://placehold.co/1200x800/webp?text=Service+Photo";
+                      }}
+                    />
+                  </div>
+                </div>
+              </motion.article>
+
+              {/* dotted band + small pager chip */}
+              <DotsBand />
+              <div className="flex items-center justify-center pb-6">
+                <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-white shadow-inner font-semibold">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {i + 1 < services.length ? "Next service" : "End of list"}
+                </span>
+              </div>
             </div>
-
-            <div className="flex-1 flex flex-col p-6 justify-between">
-              <h2 className="text-lg font-heading font-bold text-primary mb-2 text-center">
-                {service.title}
-              </h2>
-              <p className="text-sm text-steel font-body text-center mb-2">
-                {service.description}
-              </p>
-            </div>
-
-            {/* Stylish accent bar at bottom */}
-            <div className={`h-2 w-full bg-gradient-to-r ${service.color}`} />
-          </motion.article>
-        ))}
-      </motion.div>
-
-      <div className="mt-14 text-center">
-        <Link
-          href="/contact"
-          className="inline-block bg-accent hover:bg-primary text-white font-semibold px-8 py-3 rounded-full text-lg shadow transition"
-        >
-          Request a Quote
-        </Link>
-      </div>
-    </section>
+          );
+        })}
+      </section>
+    </>
   );
 }

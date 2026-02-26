@@ -3,30 +3,49 @@
 
 import { motion, type Variants, cubicBezier } from "framer-motion";
 
-/* =========
-   JSON-LD helper (safe in client; injects structured data)
-   ========= */
+/* ---------------- Types ---------------- */
+type Person = {
+  name: string;
+  title: string;
+  photo?: string;
+  description?: string;
+};
+
+/* ---------------- JSON-LD helper ---------------- */
 function JsonLd({ data }: { data: object }) {
   return (
     <script
       type="application/ld+json"
-      // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
     />
   );
 }
 
-/* =========
-   Data
-   ========= */
-const directors = [
-  {
-    name: "Pawan Saraf",
-    title: "Director",
-    photo: "/team/directors/pawan-saraf.jpg",
-    description:
-      "Director of the company; also Director in M/s Shah Sonraj Tikamchand Saraf & Kuwar Tikamchand Jewellers Pvt Ltd with respective turnovers of ₹25 Cr & ₹75 Cr. Director at New Era B2B Trading Pvt Ltd (software for government entities). Known for consistent growth and leadership.",
+/* ---------------- Animations ---------------- */
+const bounceVariants: Variants = {
+  hidden: { opacity: 0, scale: 0.92, y: 24 },
+  show: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { type: "spring", bounce: 0.45, duration: 0.6 },
   },
+};
+const fadeUpVariants: Variants = {
+  hidden: { opacity: 0, y: 28 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: cubicBezier(0.42, 0, 1, 1) },
+  },
+};
+const staggerContainer: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.15 } },
+};
+
+/* ---------------- Data ---------------- */
+const directors: Person[] = [
   {
     name: "Tapasya Saraf",
     title: "Director",
@@ -48,242 +67,281 @@ const teamMembers = [
     name: "Mr. Navalkishor Sharma",
     title: "Senior Project Manager",
     photo: "/team/team/navalkishor-sharma.jpg",
-    description:
-      "Ex-veteran with 35+ years’ experience at CSTPS across departments. Deep expertise in power-industry maintenance & projects; a visionary who converts ideas into opportunities.",
+    about:
+      "35+ years at CSTPS across key departments. Expert in power-sector project execution and plant maintenance; turns strategy into on-ground results.",
+    badgeColor: "bg-violet-600",
   },
   {
     name: "Mr. Dinesh Saraf",
     title: "Business Development Manager",
     photo: "/team/team/dinesh-saraf.jpg",
-    description:
-      "Business development professional; ex-management team at Raisoni Group of Education. Excels at communicating vision and inspiring staff, investors, and customers.",
-  },
-  {
-    name: "Mr. Prasad Jorgewar",
-    title: "Business Executive",
-    photo: "/team/team/prasad-jorgewar.jpg",
-    description:
-      "Dynamic commerce graduate handling core daily affairs at a cement bag manufacturing unit; actively engaged in the Real Estate business.",
+    about:
+      "Ex–Raisoni Group. Shapes growth strategy, builds networks, and communicates vision to align teams, investors, and clients.",
+    badgeColor: "bg-amber-500",
   },
   {
     name: "Mr. Sagar Sharma",
     title: "Technical Manager (Mechanical & Civil)",
     photo: "/team/team/sagar-sharma.jpg",
-    description:
-      "Electrical Engineer with 10 years’ power-plant maintenance experience. Runs proprietorship firm M/s Babu Enterprises (~₹10 Cr turnover). Executing AMCs across MAHAGENCO plants.",
+    about:
+      "10+ years in plant maintenance; heads M/s Babu Enterprises (₹10 Cr turnover). Strong on AMC execution for MAHAGENCO.",
+    badgeColor: "bg-rose-500",
   },
   {
     name: "Mr. Ravi Sharma",
     title: "Technical Manager (Electrical)",
     photo: "/team/team/ravi-sharma.jpg",
-    description:
-      "Electrical Engineer with 3 years’ experience in power-plant electrical maintenance. Runs proprietorship firm M/s Asmi Engineer; expanding into Authorized Service Centre operations for renowned pumping brands in Chandrapur District.",
+    about:
+      "Specialist in plant electricals; proprietor of M/s Asmi Engineer. Leads Authorized Service Centre ops for pump brands in Chandrapur.",
+    badgeColor: "bg-teal-600",
   },
 ];
 
-/* ---------------------------
-   Animation variants (typed)
-----------------------------*/
-const bounceVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.85, y: 30 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { type: "spring" as const, bounce: 0.55, duration: 0.7 },
-  },
-};
+/* ---------------- Director card (alternating left/right with PHOTO) ---------------- */
+function DirectorCard({ p, flip = false }: { p: Person; flip?: boolean }) {
+  const rowClasses = [
+    "flex flex-col md:flex-row items-stretch",
+    "min-h-[280px] md:min-h-[420px]",
+    flip ? "md:flex-row-reverse" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-const fadeUpVariants: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: cubicBezier(0.42, 0, 1, 1), // ≈ easeOut
-    },
-  },
-};
+  return (
+    <article className="mx-auto w-full rounded-2xl bg-white shadow-sm overflow-hidden">
+      <div className={rowClasses}>
+        {/* TEXT PANEL */}
+        <div className="md:w-1/2 w-full bg-[#0C1B32] text-white p-8 md:p-10 flex flex-col justify-center">
+          {p.description && (
+            <p className="text-lg md:text-xl font-medium italic leading-relaxed text-slate-100/90">
+              “{p.description}”
+            </p>
+          )}
+          <div className="mt-8">
+            <h3 className="text-2xl font-bold">{p.name}</h3>
+            <p className="text-sm font-semibold text-amber-400/90">{p.title}</p>
+          </div>
+        </div>
 
-const staggerContainer: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.15 } },
-};
+        {/* PHOTO PANEL */}
+        <div className="md:w-1/2 w-full relative">
+          <img
+            src={p.photo || "/images/avatar-placeholder.jpg"}
+            alt={p.name}
+            className="absolute inset-0 h-full w-full object-cover"
+            loading="lazy"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src =
+                "/images/avatar-placeholder.jpg";
+            }}
+          />
+          {/* subtle gradient to help text legibility */}
+          <div
+            className={[
+              "absolute inset-0",
+              flip
+                ? "bg-gradient-to-l from-black/25 via-black/10 to-transparent"
+                : "bg-gradient-to-r from-black/25 via-black/10 to-transparent",
+            ].join(" ")}
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
 
-/* =========
-   Page
-   ========= */
+/* ---------------- Core team card ---------------- */
+function TeamMemberCard({
+  name,
+  title,
+  photo,
+  about,
+  index,
+  badgeColor,
+}: (typeof teamMembers)[number] & { index: number }) {
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="relative">
+        <div className="aspect-[16/9] w-full bg-offwhite overflow-hidden">
+          <img
+            src={photo}
+            alt={name}
+            className="h-full w-full object-cover"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).style.display = "none";
+            }}
+          />
+        </div>
+
+        {/* Badge */}
+        <div
+          className={`absolute left-6 -bottom-6 rounded-2xl ${badgeColor} text-white shadow-lg`}
+        >
+          <div className="flex items-center gap-3 px-4 py-3 text-sm">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 font-bold">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div>
+              <div className="font-semibold leading-tight">{name}</div>
+              <div className="text-[12px] opacity-90 leading-tight">{title}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-6 pt-8 pb-6">
+        <h4 className="text-lg font-bold text-slate-900">About Me</h4>
+        <p className="mt-2 text-slate-700 leading-relaxed text-sm">{about}</p>
+      </div>
+    </article>
+  );
+}
+
+/* ====================== Page ====================== */
 export default function AboutPage() {
-  // AboutPage structured data (works in client too)
   const aboutJsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    "name": "About PSSPL",
-    "description":
+    name: "About PSSPL",
+    description:
       "Founded in 2020, Pawanssiddhi Supplier Pvt Ltd delivers specialized power-plant supplies, civil & electrical projects, and maintenance services.",
-    "url": "https://pawanssiddhi.in/about",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Pawanssiddhi Supplier Pvt Ltd",
-      "url": "https://pawanssiddhi.in/"
-    },
-    "publisher": {
+    url: "https://pawanssiddhi.in/about",
+    isPartOf: { "@type": "WebSite", name: "Pawanssiddhi Supplier Pvt Ltd", url: "https://pawanssiddhi.in/" },
+    publisher: {
       "@type": "Organization",
-      "name": "Pawanssiddhi Supplier Pvt Ltd",
-      "url": "https://pawanssiddhi.in/",
-      "logo": { "@type": "ImageObject", "url": "https://pawanssiddhi.in/logo.png" }
-    }
+      name: "Pawanssiddhi Supplier Pvt Ltd",
+      url: "https://pawanssiddhi.in/",
+      logo: { "@type": "ImageObject", url: "https://pawanssiddhi.in/logo.png" },
+    },
   };
 
   return (
-    <section className="max-w-6xl mx-auto py-16 px-4" aria-labelledby="about-heading">
+    <>
       <JsonLd data={aboutJsonLd} />
 
-      {/* Header Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="bg-white rounded-xl shadow p-8 mb-12"
-      >
-        <h1
-          id="about-heading"
-          className="text-3xl md:text-4xl font-heading font-extrabold text-primary mb-4 text-center"
-        >
-          About PSSPL
-        </h1>
+      {/* ======= HERO ======= */}
+      <section className="relative isolate">
+        <img src="/images/hero/about-hero.webp" alt="" className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-black/50" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-20 sm:py-28 text-white text-center">
+          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
+            className="text-3xl sm:text-5xl font-heading font-extrabold">About PSSPL</motion.h1>
+          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05 }}
+            className="mt-4 max-w-3xl mx-auto text-white/90 text-lg sm:text-xl">
+            Engineering trust for thermal, cement and power industries—rooted in Chandrapur, serving India.
+          </motion.p>
+        </div>
+      </section>
 
-        <p className="text-lg md:text-xl font-body text-steel mb-8 text-center">
-          Founded in 2020, Pawanssiddhi Supplier Pvt Ltd partners with industry leaders to deliver
-          specialized power-plant supplies, civil & electrical projects, and maintenance services.
-          Our commitment to <span className="text-accent font-semibold">innovation</span> and{" "}
-          <span className="text-accent font-semibold">quality</span> drives success for
-          manufacturing plants—thermal, cement, and beyond.
-        </p>
-
-        {/* Mission & Vision Cards */}
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          <motion.div
-            variants={bounceVariants}
-            initial="hidden"
-            whileInView="show"
-            whileHover={{ scale: 1.05, boxShadow: "0 8px 32px #FF880044" }}
-            viewport={{ once: true, amount: 0.3 }}
-            className="bg-offwhite p-8 rounded-lg shadow flex flex-col items-center"
-          >
-            <h2 className="text-xl font-heading text-primary font-bold mb-2">Our Mission</h2>
-            <p className="text-base text-steel text-center font-body">
-              Deliver socially responsible engineering solutions with exceptional client satisfaction.
+      {/* ======= INTRO STRIPE + BAND ======= */}
+      <div className="band-stripe" />
+      <section className="bg-soft bg-grid-dots">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+          <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200/70 bg-white/90 backdrop-blur p-6 shadow-sm text-center">
+            <p className="text-slate-700">
+              Founded in 2020, Pawanssiddhi Supplier Pvt Ltd partners with industry leaders to deliver
+              specialized power-plant supplies, civil &amp; electrical projects, and maintenance services.
+              Our commitment to <span className="text-accent font-semibold">innovation</span> and{" "}
+              <span className="text-accent font-semibold">quality</span> drives success for manufacturing plants.
             </p>
-          </motion.div>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {["Turnkey execution","E&I","Civil/Structural","Maintenance AMC","Rapid response"].map(x=>(
+              <span key={x} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-700">
+                {x}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      {/* ======= MISSION ======= */}
+      <section className="relative isolate">
+        <img src="/images/hero/mission.png" alt="" className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-black/65" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-16">
           <motion.div
             variants={bounceVariants}
             initial="hidden"
             whileInView="show"
-            whileHover={{ scale: 1.05, boxShadow: "0 8px 32px #00808044" }}
-            viewport={{ once: true, amount: 0.3 }}
-            className="bg-offwhite p-8 rounded-lg shadow flex flex-col items-center"
+            viewport={{ once: true, amount: 0.35 }}
+            className="card-glass-dark ring-1 ring-white/12 border border-white/10 px-7 sm:px-9 py-9 md:py-11 max-w-3xl"
           >
-            <h2 className="text-xl font-heading text-primary font-bold mb-2">Our Vision</h2>
-            <p className="text-base text-steel text-center font-body">
-              Become a global leader in industrial supply through ethics, innovation, and relentless service.
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white/90">
+              OUR MISSION <span className="inline-block h-1 w-1 rounded-full bg-amber-400" />
+            </div>
+            <h2 className="mt-4 text-2xl sm:text-3xl font-heading font-extrabold text-white">What we do daily</h2>
+            <div className="mt-3 h-1 w-16 rounded-full bg-amber-400" />
+            <p className="mt-4 text-white/90 leading-relaxed">
+              Deliver reliable engineering services, skilled manpower and quality supplies that reduce unplanned
+              downtime, improve efficiency and strengthen lifecycle performance of plant assets.
             </p>
           </motion.div>
         </div>
+      </section>
 
-        {/* Journey Section */}
-        <motion.div
-          variants={fadeUpVariants}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.3 }}
-          className="mt-8"
-        >
-          <h2 className="text-lg font-heading text-primary font-bold mb-4 text-center">
-            Our Journey
-          </h2>
-          <ul className="font-body text-steel max-w-lg mx-auto space-y-2 list-disc pl-5">
-            <li>
-              <span className="font-semibold">2020:</span> Company founded
-            </li>
-            <li>
-              <span className="font-semibold">2021:</span> Partnered with major thermal power plants
-            </li>
-            <li>
-              <span className="font-semibold">2022:</span> Expanded into cement-plant solutions
-            </li>
-            <li>
-              <span className="font-semibold">2025:</span> Initiated global vendor partnerships
-            </li>
-          </ul>
-        </motion.div>
-      </motion.div>
+      {/* ======= WHITE SPACE ======= */}
+      <section className="bg-white bg-grid-dots">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+          <div className="mx-auto h-1 w-28 rounded-full bg-amber-400/90" />
+        </div>
+      </section>
 
-      {/* Directors Section */}
-      <div className="mb-12" aria-labelledby="directors-heading">
+      {/* ======= VISION ======= */}
+      <section className="relative isolate">
+        <img src="/images/hero/vision.webp" alt="" className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-black/65" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-16">
+          <motion.div
+            variants={bounceVariants}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.35 }}
+            className="card-glass-dark ring-1 ring-white/12 border border-white/10 px-7 sm:px-9 py-9 md:py-11 max-w-3xl"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white/90">
+              OUR VISION <span className="inline-block h-1 w-1 rounded-full bg-amber-400" />
+            </div>
+            <h2 className="mt-4 text-2xl sm:text-3xl font-heading font-extrabold text-white">Where we’re going</h2>
+            <div className="mt-3 h-1 w-16 rounded-full bg-amber-400" />
+            <p className="mt-4 text-white/90 leading-relaxed">
+              To be a trusted national partner for industrial reliability—known for safe execution, technical integrity
+              and measurable performance improvement across India’s core sectors.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ======= DIRECTORS (alternating rows, with photos) ======= */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12" aria-labelledby="directors-heading">
         <motion.h2
           id="directors-heading"
           variants={fadeUpVariants}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
-          className="text-2xl font-heading font-extrabold text-primary text-center mb-8"
+          className="text-2xl font-heading font-extrabold text-primary text-center mb-10"
         >
-          Our Directors
+          Directors
         </motion.h2>
 
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.3 }}
-          className="grid lg:grid-cols-3 md:grid-cols-2 gap-8"
-        >
-          {directors.map((director) => (
-            <motion.article
-              key={director.name}
+        <div className="space-y-10">
+          {directors.map((p, i) => (
+            <motion.div
+              key={p.name}
               variants={bounceVariants}
-              whileHover={{ scale: 1.07, boxShadow: "0 6px 32px #00808055", rotate: 2 }}
-              transition={{ type: "spring", bounce: 0.44, duration: 0.42 }}
-              className="bg-white rounded-xl shadow-lg p-6 text-center"
-              aria-label={`${director.name}, ${director.title}`}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.25 }}
             >
-              <motion.div
-                whileHover={{ scale: 1.13, boxShadow: "0 2px 24px #FF8800" }}
-                transition={{ type: "spring", bounce: 0.33 }}
-                className="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden bg-offwhite border-4 border-primary"
-              >
-                <img
-                  src={director.photo}
-                  alt={`${director.name} – ${director.title}`}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  width={96}
-                  height={96}
-                  onError={(e) => {
-                    e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                      director.name
-                    )}&background=008080&color=fff&size=96`;
-                  }}
-                />
-              </motion.div>
-
-              <h3 className="font-heading text-lg font-bold text-primary mb-1">
-                {director.name}
-              </h3>
-              <p className="text-sm text-accent font-semibold mb-3">{director.title}</p>
-              <p className="font-body text-steel text-sm leading-relaxed">
-                {director.description}
-              </p>
-            </motion.article>
+              <DirectorCard p={p} flip={i % 2 === 1} />
+            </motion.div>
           ))}
-        </motion.div>
-      </div>
+        </div>
+      </section>
 
-      {/* Team Section */}
-      <div aria-labelledby="team-heading">
+      {/* ======= CORE TEAM ======= */}
+      <section className="max-w-6xl mx-auto px-4 pb-16" aria-labelledby="team-heading">
         <motion.h2
           id="team-heading"
           variants={fadeUpVariants}
@@ -292,7 +350,7 @@ export default function AboutPage() {
           viewport={{ once: true }}
           className="text-2xl font-heading font-extrabold text-primary text-center mb-8"
         >
-          Our Team
+          Our Core Team
         </motion.h2>
 
         <motion.div
@@ -300,52 +358,15 @@ export default function AboutPage() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.25 }}
-          className="grid lg:grid-cols-2 gap-8"
+          className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {teamMembers.map((member) => (
-            <motion.article
-              key={member.name}
-              variants={bounceVariants}
-              whileHover={{ scale: 1.06, boxShadow: "0 3px 28px #FF880099" }}
-              transition={{ type: "spring", bounce: 0.15, duration: 0.38 }}
-              className="bg-offwhite rounded-xl shadow-lg p-6"
-              aria-label={`${member.name}, ${member.title}`}
-            >
-              <div className="flex items-start gap-4">
-                <motion.div
-                  whileHover={{ scale: 1.09, boxShadow: "0 4px 20px #00808040" }}
-                  transition={{ type: "spring", bounce: 0.23, duration: 0.32 }}
-                  className="w-16 h-16 rounded-full overflow-hidden bg-white border-2 border-primary flex-shrink-0"
-                >
-                  <img
-                    src={member.photo}
-                    alt={`${member.name} – ${member.title}`}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                    width={64}
-                    height={64}
-                    onError={(e) => {
-                      e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                        member.name
-                      )}&background=FF8800&color=fff&size=64`;
-                    }}
-                  />
-                </motion.div>
-
-                <div className="flex-1">
-                  <h3 className="font-heading text-lg font-bold text-primary mb-1">
-                    {member.name}
-                  </h3>
-                  <p className="text-sm text-accent font-semibold mb-2">{member.title}</p>
-                  <p className="font-body text-steel text-sm leading-relaxed">
-                    {member.description}
-                  </p>
-                </div>
-              </div>
-            </motion.article>
+          {teamMembers.map((m, i) => (
+            <motion.div key={m.name} variants={bounceVariants}>
+              <TeamMemberCard {...m} index={i} />
+            </motion.div>
           ))}
         </motion.div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
